@@ -2,7 +2,7 @@ const express = require("express");
 const { readDB } = require("../data/store"); // data file jidhar database k functions honge 
 const { createToken, requireAuth } = require("../middleware/auth");
 
-const router = express.Router();
+const router = express.Router(); // router ek mini application hai jisse readability aati hai or external api routes hoti hai easily !!
 // dekho this is validation wala part 
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
