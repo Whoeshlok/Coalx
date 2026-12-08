@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Mine {
+  id              String           @id
+  name            String
+  subsidiary      String
+  state           String
+  type            String
+  status          String
+  latitude        Float
+  longitude       Float
+  users           User[]
+  inspections     Inspection[]
+  complianceItems ComplianceItem[]
+}
+
+model User {
+  id         String  @id
+  name       String
+  email      String  @unique
+  password   String
+  role       String
+  subsidiary String?
+  mineId     String?
+  mine       Mine?   @relation(fields: [mineId], references: [id])
+}
+
+model Inspection {
+  id            String   @id
+  mineId        String
+  mine          Mine     @relation(fields: [mineId], references: [id])
+  inspectorName String
+  category      String
+  title         String
+  severity      String
+  status        String
+  latitude      Float
+  longitude     Float
+  offlineSynced Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model ComplianceItem {
+  id         String   @id
+  mineId     String
+  mine       Mine     @relation(fields: [mineId], references: [id])
+  title      String
+  authority  String
+  dueDate    DateTime
+  status     String
+  approvedBy String?
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorEmail String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  details    String
+  timestamp  DateTime @default(now())
+}
