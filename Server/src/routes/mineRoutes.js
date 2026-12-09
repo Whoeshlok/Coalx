@@ -1,9 +1,10 @@
 const express = require("express");
-const { readDB, writeDB, makeId } = require("../data/store");
-const { requireAuth, allowRoles } = require("../middleware/auth");
-const { recordAudit } = require("../middleware/audit");
+const { readDB, writeDB, makeId } = require("../data/store"); // dekho readdb or writedb functions k through hum mines ko read annd write krenge !!
+const { requireAuth, allowRoles } = require("../middleware/auth"); // auth k import kiya same function of auth
+const { recordAudit } = require("../middleware/audit"); // audit me bhi likhenge !!
 
 const router = express.Router();
+// read mines 
 router.get("/", requireAuth, (req, res) => {
   const db = readDB();
   const { subsidiary } = req.query;
@@ -14,7 +15,9 @@ router.get("/", requireAuth, (req, res) => {
 
   res.json({ mines });
 });
-router.post("/", requireAuth, allowRoles("corporate_admin"), (req, res) => {
+
+// to post a new mine in database + audit for futher records !!
+router.post("/", requireAuth, allowRoles("corporate_admin"), (req, res) => { // req frontend se aayegi usme json format me data hoga new mine ka !!
   const { name, subsidiary, state, type, latitude, longitude } = req.body;
   if (!name || !subsidiary || !state) {
     return res.status(400).json({ error: "name, subsidiary, and state are required" });
@@ -33,10 +36,11 @@ router.post("/", requireAuth, allowRoles("corporate_admin"), (req, res) => {
   };
 
   db.mines.push(newMine);
-  recordAudit(db, req.user, "CREATE_MINE", "mine", newMine.id, `Added mine ${name} (${subsidiary})`);
+  recordAudit(db, req.user, "CREATE_MINE", "mine", newMine.id, `Added mine ${name} (${subsidiary})`); // records maitain krne honge !!
   writeDB(db);
 
   res.status(201).json({ mine: newMine });
 });
 
 module.exports = router;
+// koi doubt ho toh ask me then go for gpt !!
